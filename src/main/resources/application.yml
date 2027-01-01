@@ -1,0 +1,40 @@
+server:
+  port: 8090
+spring:
+  application:
+    name: order-api-v1
+  kafka:
+    bootstrap-servers: kafka:29092    # localhost:9092
+    template:
+      observation-enabled: true   # trace context goes into record headers
+    listener:
+      observation-enabled: true   # ...and is picked up by the consumer
+    consumer:
+      auto-offset-reset: earliest
+      max-poll-records: 50
+    producer:
+      acks: all
+app:
+  topics:
+    order-notification-v1: order.notification
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  tracing:
+    sampling:
+      probability: 1.0            # trace everything (local only)
+  otlp:
+    metrics:
+      export:
+        enabled: false            # Prometheus scrapes metrics instead
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://tempo:4318/v1/traces # tempo container
+logging:
+  pattern:
+    correlation: "[traceId=%X{traceId:-} spanId=%X{spanId:-}] "
